@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, DoubleSide, EdgesGeometry, GridHelper, Line,
+  BoxGeometry, BufferAttribute, BufferGeometry, Clock, DoubleSide, EdgesGeometry, GridHelper, Line,
   LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene,
   SphereGeometry, Vector3, WebGLRenderer,
 } from 'three'
@@ -117,6 +117,8 @@ host.append(renderer.domElement)
 const controls = new OrbitControls(camera, renderer.domElement)
 controls.enableDamping = true
 controls.dampingFactor = 0.08
+controls.autoRotate = true                 // gentle turntable; pauses while dragging
+controls.autoRotateSpeed = -1.0            // negative spins clockwise on screen (~60s per turn)
 controls.target.set(0, 0.3, 0)
 controls.minDistance = 2
 controls.maxDistance = 9
@@ -292,8 +294,11 @@ onRender(() => {
   needs = true
 })
 
+const clock = new Clock()
+
 ;(function loop() {
-  controls.update()                       // keeps damping smooth
+  const dt = Math.min(clock.getDelta(), 0.1)   // clamp so returning to the tab doesn't jump
+  controls.update(dt)                          // advances auto-rotate and damping
   if (visible && needs) { needs = false; render() }
   requestAnimationFrame(loop)
 })()
