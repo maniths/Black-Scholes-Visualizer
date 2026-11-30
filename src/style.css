@@ -108,7 +108,7 @@ section > .eq-row:first-child { border-top: 0; }
 pre { font-family: var(--mono); font-size: 13px; line-height: 1.8; color: var(--dim); }
 
 /* Mobile-only elements (hidden on desktop) */
-.sheet-head, .fab, .sheet-backdrop { display: none; }
+.fab, .sheet-backdrop, .sheet-close { display: none; }
 
 /* Math panels */
 .eq-row {
@@ -280,14 +280,9 @@ pre { font-family: var(--mono); font-size: 13px; line-height: 1.8; color: var(--
     background: rgba(255, 255, 255, 0.2); margin: 2px auto 14px;
   }
   .side.open { transform: translateY(0); }
-  .side .brand { margin-bottom: 24px; }
-  .sheet-head {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 18px;
-  }
-  .sheet-head span { font-size: 16px; font-weight: 600; }
+  .side .brand { justify-content: flex-start; gap: 8px; margin-bottom: 24px; }
   .sheet-close {
-    display: grid; place-items: center; width: 32px; height: 32px;
+    display: grid; place-items: center; width: 32px; height: 32px; margin-left: auto;
     border-radius: 50%; border: 1px solid var(--line);
     background: transparent; color: var(--dim); cursor: pointer;
   }
