@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Black–Scholes Calculator and Visualizer</title>
   <meta name="description" content="Live Black–Scholes option pricing: call and put prices, Greeks with worked math, payoff charts, heatmaps, a 3D surface and an implied volatility solver." />
   <meta name="theme-color" content="#000000" />
@@ -11,6 +11,12 @@
 <body>
   <div class="app">
     <aside class="side">
+      <div class="sheet-head">
+        <span>Inputs</span>
+        <button class="sheet-close" id="close-inputs" type="button" aria-label="Close inputs">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
       <div class="brand">
         <span>Black Scholes Visualizer</span>
         <a class="gh" href="https://github.com/maniths/Black-Scholes-Visualizer" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository">

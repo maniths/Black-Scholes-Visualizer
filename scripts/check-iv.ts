@@ -1,6 +1,5 @@
 import { impliedVol, ivTrace, price } from '../src/bs'
 
-// [isCall, S, K, T, r, q, true vol]
 const cases: [boolean, number, number, number, number, number, number][] = [
   [true, 100, 100, 1, 0.05, 0, 0.2],
   [false, 100, 120, 0.5, 0.03, 0.01, 0.45],

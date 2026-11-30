@@ -1,4 +1,3 @@
-// KaTeX math panels. Symbolic formulas render once; substituted lines re-render only when their text changes.
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import { bs, cdf, pdf } from './bs'
@@ -6,23 +5,19 @@ import { onRender, params } from './state'
 
 const R = String.raw
 
-// Fixed decimals, never "-0.0000"
 const f = (x: number, d = 4) => {
   if (!Number.isFinite(x)) return R`\text{n/a}`
   const s = x.toFixed(d)
   return /^-0\.?0*$/.test(s) ? s.slice(1) : s
 }
-// Same, but wraps negatives in parentheses for substitution
 const g = (x: number, d = 4) => (f(x, d).startsWith('-') ? `(${f(x, d)})` : f(x, d))
 
-// Render only if the TeX string changed
 const tex = (el: HTMLElement, s: string) => {
   if (el.dataset.t === s) return
   el.dataset.t = s
   katex.render(s, el, { displayMode: true, throwOnError: false })
 }
 
-// Everything the panels need, computed once per frame
 function calc() {
   const p = params()
   const r = bs(p)
@@ -129,7 +124,6 @@ const greeks: Block[] = [
   },
 ]
 
-// Build the sections; symbolic part renders once here
 const main = document.querySelector('.main')!
 const boxes: { b: Block; box: HTMLElement }[] = []
 
@@ -154,7 +148,6 @@ function section(tab: string, blocks: Block[]) {
 section('pricing', pricing)
 section('greeks', greeks)
 
-// Live part: re-render only the lines whose text changed
 onRender(() => {
   const c = calc()
   for (const { b, box } of boxes) {

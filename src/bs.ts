@@ -1,21 +1,20 @@
-// Black-Scholes engine. Pure functions, no DOM. Rates and vol are DECIMALS (0.05 = 5%).
-
+// Black-Scholes engine
 export interface Params { S: number; K: number; T: number; r: number; q: number; v: number }
 
 export interface Result {
   d1: number; d2: number
   call: number; put: number
   deltaC: number; deltaP: number
-  gamma: number; vega: number          // vega per 1.00 of vol (divide by 100 for per 1%)
-  thetaC: number; thetaP: number       // per year (divide by 365 for per day)
-  rhoC: number; rhoP: number           // per 1.00 of rate (divide by 100 for per 1%)
+  gamma: number; vega: number
+  thetaC: number; thetaP: number
+  rhoC: number; rhoP: number
 }
 
 const SQRT2PI = 2.5066282746310002
 
 export const pdf = (x: number) => Math.exp(-0.5 * x * x) / SQRT2PI
 
-// Standard normal CDF, Hart algorithm (West 2005), ~1e-15 accuracy
+// Standard normal CDF, Hart algorithm
 export function cdf(x: number): number {
   const a = Math.abs(x)
   let c: number
@@ -50,7 +49,7 @@ export function cdf(x: number): number {
   return x > 0 ? 1 - c : c
 }
 
-// Full result: price + all Greeks (continuous dividend yield q)
+// Full result = price + aLl Greeks
 export function bs(p: Params): Result {
   const { S, K, r, q } = p
   const T = Math.max(p.T, 1e-9)
@@ -79,7 +78,7 @@ export function bs(p: Params): Result {
   }
 }
 
-// Price only (cheap, used later for heatmaps and the 3D grid)
+// Price only
 export function price(isCall: boolean, S: number, K: number, T: number, r: number, q: number, v: number): number {
   T = Math.max(T, 1e-9); v = Math.max(v, 1e-9)
   const sq = v * Math.sqrt(T)
@@ -91,7 +90,7 @@ export function price(isCall: boolean, S: number, K: number, T: number, r: numbe
     : K * er * cdf(-d2) - S * eq * cdf(-d1)
 }
 
-// Implied vol: Newton-Raphson inside a bisection bracket. Returns NaN if no solution exists.
+// Implied vol with Newton-Raphson
 export function impliedVol(isCall: boolean, target: number, S: number, K: number, T: number, r: number, q: number): number {
   T = Math.max(T, 1e-9)
   const eq = Math.exp(-q * T), er = Math.exp(-r * T)
@@ -113,7 +112,7 @@ export function impliedVol(isCall: boolean, target: number, S: number, K: number
   return v
 }
 
-// Newton-Raphson trace for display. Mirrors impliedVol step by step (same start, same bisection safeguard).
+// Newton-Raphson trace for display
 export interface IvStep { v: number; err: number; bisect: boolean }
 
 export function ivTrace(isCall: boolean, target: number, S: number, K: number, T: number, r: number, q: number, maxSteps = 12): IvStep[] {

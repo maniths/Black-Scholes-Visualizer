@@ -1,4 +1,3 @@
-// Minimal Canvas 2D line-chart renderer. DPR-aware, redraws on resize.
 
 export const COLORS = {
   call: '#8db4d9',
@@ -38,7 +37,6 @@ export function createChart(host: HTMLElement, height = 260) {
   function draw(series: Series[], o: Opts) {
     redraw = () => draw(series, o)
 
-    // Size the backing store for the device pixel ratio
     const dpr = window.devicePixelRatio || 1
     const W = cv.clientWidth, H = height
     if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr) }
@@ -50,7 +48,6 @@ export function createChart(host: HTMLElement, height = 260) {
     const xs = o.xs, n = xs.length
     const x0 = xs[0], x1 = xs[n - 1]
 
-    // Y domain from all series
     let lo = Infinity, hi = -Infinity
     for (const s of series) for (let i = 0; i < n; i++) { const y = s.ys[i]; if (y < lo) lo = y; if (y > hi) hi = y }
     if (o.includeZero !== false) { lo = Math.min(lo, 0); hi = Math.max(hi, 0) }
@@ -64,7 +61,6 @@ export function createChart(host: HTMLElement, height = 260) {
     ctx.font = FONT
     ctx.lineWidth = 1
 
-    // Horizontal grid + y labels
     const yt = nice(lo, hi, 5)
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
     for (const t of yt.ticks) {
@@ -75,7 +71,6 @@ export function createChart(host: HTMLElement, height = 260) {
       ctx.fillText(t.toFixed(yt.dec), L - 8, y)
     }
 
-    // X labels
     const xt = nice(x0, x1, 6)
     ctx.textAlign = 'center'; ctx.textBaseline = 'top'
     for (const t of xt.ticks) {
@@ -86,7 +81,6 @@ export function createChart(host: HTMLElement, height = 260) {
       ctx.fillText(t.toFixed(xt.dec), x, H - B + 9)
     }
 
-    // Vertical markers (K, S)
     ctx.setLineDash([2, 4])
     ctx.textAlign = 'left'; ctx.textBaseline = 'top'
     ;(o.vlines ?? []).forEach((v, i) => {
@@ -99,7 +93,6 @@ export function createChart(host: HTMLElement, height = 260) {
     })
     ctx.setLineDash([])
 
-    // Curves
     ctx.lineJoin = 'round'
     for (const s of series) {
       ctx.beginPath()
@@ -113,7 +106,6 @@ export function createChart(host: HTMLElement, height = 260) {
     ctx.globalAlpha = 1
     ctx.setLineDash([])
 
-    // Dot at the current spot
     if (o.dotX !== undefined) {
       for (const s of series) {
         if (!s.dot) continue
@@ -126,7 +118,6 @@ export function createChart(host: HTMLElement, height = 260) {
       }
     }
 
-    // Legend, top-left
     let lx = L
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'
     for (const s of series) {

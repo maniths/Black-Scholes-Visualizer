@@ -1,4 +1,3 @@
-// Section 06: 3D surface (three.js). Vertex buffers are mutated in place; renders only when something changed.
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, DoubleSide, EdgesGeometry, GridHelper, Line,
   LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene,
@@ -9,7 +8,6 @@ import { bs, price, type Params } from './bs'
 import { COLORS } from './charts'
 import { markDirty, onRender, params } from './state'
 
-// ---------- Axes and metrics ----------
 type AxisKey = 'S' | 'K' | 'T' | 'r' | 'v'
 const AXES: Record<AxisKey, { label: string; mul: number }> = {
   S: { label: 'Spot', mul: 1 },
@@ -20,7 +18,6 @@ const AXES: Record<AxisKey, { label: string; mul: number }> = {
 }
 const AXIS_KEYS = Object.keys(AXES) as AxisKey[]
 
-// Axis ranges always contain the current value, so the marker stays on the surface
 function range(k: AxisKey, p: Params): [number, number] {
   switch (k) {
     case 'S': return [Math.min(0.4 * p.K, 0.8 * p.S), Math.max(1.6 * p.K, 1.25 * p.S)]
@@ -62,7 +59,6 @@ function metric(k: MKey, p: Params): number {
   }
 }
 
-// ---------- Section + controls ----------
 const main = document.querySelector('.main')!
 const sec = document.createElement('section')
 sec.dataset.tab = 'surface'
@@ -104,9 +100,8 @@ selY.addEventListener('change', () => {
   markDirty()
 })
 
-// ---------- Scene ----------
 const H = 1                       // surface height in scene units
-const N = 48                      // cells per side (N must be even)
+const N = 48                      // cells per side
 const W1 = N + 1
 const NV = W1 * W1
 
@@ -125,11 +120,10 @@ controls.dampingFactor = 0.08
 controls.target.set(0, 0.3, 0)
 controls.minDistance = 2
 controls.maxDistance = 9
-controls.enableZoom = false       // zoom only with Ctrl/Cmd (or pinch), so plain scrolling still scrolls the page
+controls.enableZoom = false
 host.addEventListener('wheel', (e) => { controls.enableZoom = e.ctrlKey || e.metaKey }, { capture: true, passive: true })
 controls.update()
 
-// Bounding box and floor grid
 const box = new LineSegments(
   new EdgesGeometry(new BoxGeometry(2, H, 2)),
   new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22 }),
@@ -142,7 +136,6 @@ gm.transparent = true
 gm.opacity = 0.1
 scene.add(grid)
 
-// Surface mesh (vertex colors) + wire overlay sharing the same position buffer
 const pos = new Float32Array(NV * 3)
 const col = new Float32Array(NV * 3)
 const vals = new Float64Array(NV)
@@ -159,7 +152,7 @@ for (let j = 0; j < N; j++) {
     if (i % 2 === 0) wire.push(a, c)     // every 2nd column line
   }
 }
-// closing lines on the far edges (N is even, so these land on the 2-step grid)
+
 for (let i = 0; i < N; i++) wire.push(N * W1 + i, N * W1 + i + 1)
 for (let j = 0; j < N; j++) wire.push(j * W1 + N, (j + 1) * W1 + N)
 
@@ -180,7 +173,6 @@ const wireMesh = new LineSegments(wireGeo, new LineBasicMaterial({ color: 0xffff
 wireMesh.frustumCulled = false
 scene.add(wireMesh)
 
-// Current-input marker with a drop line to the floor
 const dot = new Mesh(new SphereGeometry(0.03, 16, 12), new MeshBasicMaterial({ color: 0xffffff, depthTest: false }))
 dot.renderOrder = 10
 scene.add(dot)
@@ -192,7 +184,6 @@ const drop = new Line(dropGeo, new LineBasicMaterial({ color: 0xffffff, transpar
 drop.frustumCulled = false
 scene.add(drop)
 
-// ---------- HTML labels projected from 3D ----------
 const tags = new Map<string, { el: HTMLElement; pos: Vector3 }>()
 function tag(id: string, x: number, y: number, z: number, strong = false) {
   const el = document.createElement('div')
@@ -208,7 +199,6 @@ tag('xn', 0, 0, 1.34, true);   tag('x0', -1, 0, 1.14);    tag('x1', 1, 0, 1.14)
 tag('yn', 1.34, 0, 0, true);   tag('y0', 1.14, 0, -1);    tag('y1', 1.14, 0, 1)
 tag('zn', -1.15, H + 0.16, -1.15, true); tag('z0', -1.15, 0, -1.15); tag('z1', -1.15, H, -1.15)
 
-// ---------- Update (data) ----------
 const hexRGB = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
 const fmt = (v: number) => String(+v.toPrecision(3))
 const lin = (c: number) => Math.pow(c / 255, 2.2)      // vertex colors are treated as linear by three.js
@@ -233,7 +223,6 @@ function update() {
   }
   const span = zmax - zmin > 1e-12 ? zmax - zmin : 1
 
-  // Positions and height-based colors (black -> color -> white)
   const base = hexRGB(m.color)
   for (let j = 0; j <= N; j++) {
     for (let i = 0; i <= N; i++) {
@@ -252,7 +241,6 @@ function update() {
   posAttr.needsUpdate = true
   colAttr.needsUpdate = true
 
-  // Marker at the current inputs
   const ux = Math.min(1, Math.max(0, (p[ax] - xa) / (xb - xa)))
   const uy = Math.min(1, Math.max(0, (p[ay] - ya) / (yb - ya)))
   const ut = Math.min(1, Math.max(0, (metric(m.k, p) - zmin) / span))
@@ -261,7 +249,6 @@ function update() {
   dropPos.set([mx, 0, mz, mx, my, mz])
   dropAttr.needsUpdate = true
 
-  // Labels
   setTag('xn', AXES[ax].label)
   setTag('x0', fmt(xa * AXES[ax].mul)); setTag('x1', fmt(xb * AXES[ax].mul))
   setTag('yn', AXES[ay].label)
@@ -270,7 +257,6 @@ function update() {
   setTag('z0', fmt(Math.abs(zmin) < span * 1e-4 ? 0 : zmin)); setTag('z1', fmt(Math.abs(zmax) < span * 1e-4 ? 0 : zmax))
 }
 
-// ---------- Render loop: only draws when needed ----------
 let needs = true
 let visible = false
 const v3 = new Vector3()

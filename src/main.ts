@@ -5,7 +5,6 @@ import katex from 'katex'
 import './style.css'
 import { $, state, markDirty, start, type Key } from './state'
 
-// Panels register themselves and append their sections in this order
 import './summary'
 import './math'
 import './panels'
@@ -30,7 +29,7 @@ for (const f of fields) {
   row.innerHTML = `
     <label for="n-${f.k}"><span>${f.label}</span><span class="lsym"></span></label>
     <div class="ctl">
-      <input id="n-${f.k}" type="number" step="${f.step}" value="${state[f.k]}" aria-keyshortcuts="${f.k.toLowerCase()}">
+      <input id="n-${f.k}" type="number" inputmode="decimal" step="${f.step}" value="${state[f.k]}" aria-keyshortcuts="${f.k.toLowerCase()}">
       <span class="unit">${f.unit}</span>
       <kbd class="key">${f.k.toLowerCase()}</kbd>
     </div>
@@ -56,7 +55,7 @@ for (const f of fields) {
   })
 }
 
-// Press s/k/t/r/v/q/m to jump straight into the matching field
+// keybindings
 const shortcuts = new Map(fields.map((f) => [f.k.toLowerCase(), f.k]))
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -74,7 +73,7 @@ addEventListener('keydown', (e) => {
   input.select()
 })
 
-// Tabs: each section sets its own data-tab to match one of these
+// Tabs
 const tabs = [
   { id: 'pricing',  label: 'Pricing' },
   { id: 'greeks',   label: 'Greeks' },
@@ -98,9 +97,37 @@ for (const t of tabs) {
   const btn = document.createElement('button')
   btn.textContent = t.label
   btn.dataset.tab = t.id
-  btn.addEventListener('click', () => { showTab(t.id); window.scrollTo(0, 0) })
+  btn.addEventListener('click', () => {
+    showTab(t.id)
+    window.scrollTo(0, 0)
+    if (matchMedia('(max-width: 860px)').matches) btn.scrollIntoView({ inline: 'center', block: 'nearest' })
+  })
   tabBar.append(btn)
 }
+
+// Mobile input
+const side = document.querySelector<HTMLElement>('.side')!
+const backdrop = document.createElement('div')
+backdrop.className = 'sheet-backdrop'
+document.body.append(backdrop)
+
+const setSheet = (open: boolean) => {
+  side.classList.toggle('open', open)
+  backdrop.classList.toggle('open', open)
+  document.body.classList.toggle('sheet-open', open)
+}
+
+const fab = document.createElement('button')
+fab.className = 'fab'
+fab.type = 'button'
+fab.setAttribute('aria-label', 'Edit inputs')
+fab.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`
+document.body.append(fab)
+
+fab.addEventListener('click', () => setSheet(true))
+backdrop.addEventListener('click', () => setSheet(false))
+document.getElementById('close-inputs')!.addEventListener('click', () => setSheet(false))
+addEventListener('keydown', (e) => { if (e.key === 'Escape') setSheet(false) })
 
 showTab(tabs[0].id)
 start()

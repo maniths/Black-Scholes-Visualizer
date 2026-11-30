@@ -1,4 +1,3 @@
-// Minimal Canvas 2D heatmap renderer: cells, axes, colorbar, marker, hover readout.
 import { COLORS, nice } from './charts'
 
 const FONT = "11px 'Geist Mono Variable', ui-monospace, monospace"
@@ -6,14 +5,13 @@ const FONT = "11px 'Geist Mono Variable', ui-monospace, monospace"
 export interface HeatOpts {
   x0: number; x1: number; y0: number; y1: number
   nx: number; ny: number
-  color: string                         // base hex of the ramp (black -> color -> white)
-  yMul?: number; yUnit?: string         // y-axis display scale, e.g. 100 and '%'
+  color: string
+  yMul?: number; yUnit?: string
   marker?: { x: number; y: number }
   vline?: { x: number; label: string }
   hoverText?: (x: number, y: number, v: number) => string
 }
 
-// 256-step color lookup per base color
 const luts = new Map<string, string[]>()
 function lut(hex: string) {
   let l = luts.get(hex)
@@ -45,7 +43,6 @@ export function createHeatmap(host: HTMLElement, height: number, onHover: (text:
     if (!vals || !opts) return
     const q = opts, v = vals
 
-    // Size the backing store for the device pixel ratio
     const dpr = window.devicePixelRatio || 1
     const W = cv.clientWidth, H = height
     if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr) }
@@ -63,7 +60,6 @@ export function createHeatmap(host: HTMLElement, height: number, onHover: (text:
     const cellX = (i: number) => L + Math.round((i * pw) / nx)
     const cellY = (j: number) => T + ph - Math.round((j * ph) / ny)
 
-    // Cells (row 0 is the bottom)
     for (let j = 0; j < ny; j++) {
       const top = cellY(j + 1), bot = cellY(j)
       for (let i = 0; i < nx; i++) {
@@ -126,7 +122,7 @@ export function createHeatmap(host: HTMLElement, height: number, onHover: (text:
     ctx.textBaseline = 'top'; ctx.fillText(hi.toFixed(2), bx + bw + 6, T)
     ctx.textBaseline = 'bottom'; ctx.fillText(lo.toFixed(2), bx + bw + 6, T + ph)
 
-    // Hover: outline the cell and report its value
+    // Hover outline
     let text = ''
     if (hover) {
       const i = Math.floor(((hover.px - L) / pw) * nx)

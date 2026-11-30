@@ -1,4 +1,3 @@
-// Sections 03 and 04: payoff / P&L charts and Greek curves vs spot
 import { bs, price } from './bs'
 import { markDirty, onRender, params } from './state'
 import { COLORS, createChart, type Series } from './charts'
@@ -15,7 +14,6 @@ function cell(host: HTMLElement, title: string, note: string, h: number) {
   return createChart(d, h)
 }
 
-// 03 Payoff and P&L
 const pay = document.createElement('section')
 pay.dataset.tab = 'payoff'
 pay.innerHTML = `
@@ -36,7 +34,6 @@ pay.querySelector('.seg')!.addEventListener('click', (e) => {
   markDirty()
 })
 
-// 04 Greeks curves
 const gr = document.createElement('section')
 gr.dataset.tab = 'curves'
 gr.innerHTML = `
@@ -50,7 +47,6 @@ const cVega = cell(grHost, 'Vega', 'per 1% vol', 240)
 const cTheta = cell(grHost, 'Theta', 'per day', 240)
 const cRho = cell(grHost, 'Rho', 'per 1% rate', 240)
 
-// Data buffers, reused every frame
 const xs = buf()
 const exC = buf(), exP = buf(), hC = buf(), hP = buf(), nC = buf(), nP = buf()
 const dC = buf(), dP = buf(), gm = buf(), vg = buf(), thC = buf(), thP = buf(), rhC = buf(), rhP = buf()
@@ -59,7 +55,6 @@ onRender(() => {
   const p = params()
   const T = Math.max(p.T, 1e-9)
 
-  // Spot range: stable around K, widens only if S leaves it
   let lo = 0.4 * p.K
   const hi = Math.max(1.6 * p.K, 1.25 * p.S)
   if (p.S < lo) lo = 0.8 * p.S
@@ -110,5 +105,4 @@ onRender(() => {
   cRho.draw(both(rhC, rhP), o)
 })
 
-// Redraw once the Geist Mono font has loaded (canvas text needs it)
 document.fonts?.ready.then(markDirty)
