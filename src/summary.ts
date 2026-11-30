@@ -1,6 +1,17 @@
 // Top strip: call/put prices and Greeks, live
+import katex from 'katex'
 import { bs } from './bs'
 import { $, onRender, params } from './state'
+
+// Greek symbols shown beside each label
+const symbols: [string, string][] = [
+  ['sym-delta', '\\Delta'],
+  ['sym-gamma', '\\Gamma'],
+  ['sym-vega', '\\nu'],
+  ['sym-theta', '\\Theta'],
+  ['sym-rho', '\\rho'],
+]
+for (const [id, tex] of symbols) katex.render(tex, $(id), { throwOnError: false })
 
 const f4 = (x: number) => (Number.isFinite(x) ? x.toFixed(4) : '—')
 // Call value on top, put value below (colored via CSS)
